@@ -122,3 +122,32 @@ PY
 
 - `a527-pro2-bootarea-18m.img`：写入磁盘起始偏移 `0`（18 MiB，含 GPT 与 U-Boot）
 - 内核 p3 镜像：写入磁盘偏移 `0x5400000`（84 MiB，96 MiB 分区）
+
+## ActionPi LPDDR3 动态调频实验
+
+在 `src/` 下运行以下命令，可单独生成实验用 SD boot0。原厂预编译文件保持不变。
+
+```sh
+mkdir -p ../out-a527
+python3 tools/actionpi_boot0.py --mhz 840 ../out-a527/boot0-dfs-840.bin
+```
+
+工具只接受匹配 SHA-256 的原厂启动文件，输出路径必须是新文件。制作测试镜像时，
+在前面的 Python 打包示例中改用 `Path('../out-a527/boot0-dfs-840.bin').read_bytes()`
+作为 `boot0`。请保留原启动卡和串口恢复条件。
+
+| 峰值 MHz | SCP ID 0 / 1 / 2 / 3，单位 MHz |
+|---:|---|
+| 744 | 744 / 496 / 372 / 248 |
+| 792 | 792 / 528 / 396 / 264 |
+| 840 | 840 / 560 / 420 / 280 |
+| 864 | 864 / 576 / 432 / 288 |
+
+工具设置 `dram_clk`、`dram_para[24]`（本板 FEX 的 `dram_tpr2`）和
+`dram_para[30]`（`dram_tpr13`）的 bit 2，再更新 eGON 校验值。原 bootpara
+与新校验值不匹配时，boot0 从头训练，U-Boot 保存该板的参数。不要为了消除不匹配而
+手动把旧训练记录关联到新 boot0。首次启动后检查 `/proc/device-tree/dram` 和
+`/sys/class/devfreq/3120000.dmcfreq/`。驱动默认选择 `performance`。
+
+单板测试中 876、888 和 900 MHz 的自动训练结果均发生内存数据错误。即使能够进入系统，
+也需要验证逐字读写、负载下切频和多次重启。不要跨板复用训练缓存或直接套用单板延迟值。

@@ -897,28 +897,26 @@ int open_autoprint(void)
 #ifdef CONFIG_SUNXI_KASLR_SEED
 int update_fdt_kaslr_seed(void *dtb_base)
 {
-	int nodeoffset = 0;
-	u64 *temp64;
-	int err;
-	//===========update================
-	u32 src[8];
-	sunxi_ss_open();
-	sunxi_trng_gen((u8 *)src, CE_TRNG_32BYTE_ALIGNED);
-	/* sunxi_dump((u8 *)src, CE_TRNG_32BYTE_ALIGNED); */
+	u64 random[CE_TRNG_32BYTE_ALIGNED / sizeof(u64)] = { 0 };
+	int node, ret;
 
-	nodeoffset = fdt_find_or_add_subnode(dtb_base, 0, "chosen");
-	if (nodeoffset < 0) {
-		pr_err("## error: %s \n", __func__);
-		return nodeoffset;
+	node = fdt_find_or_add_subnode(dtb_base, 0, "chosen");
+	if (node < 0)
+		return node;
+
+	/* The CE returns a full 32-byte block. Never use a failed read. */
+	sunxi_ss_open();
+	ret = sunxi_trng_gen((u8 *)random, sizeof(random));
+	if (ret || !random[0]) {
+		pr_err("No hardware random seed for KASLR\n");
+		return -EIO;
 	}
-	temp64 = (u64 *)src;
-	err = fdt_setprop_u64(dtb_base, nodeoffset, "kaslr-seed", *temp64);
-	if (err < 0) {
-			pr_err("WARNING: could not set kaslr-seed %s.\n",
-			       fdt_strerror(err));
-			return err;
-	}
-	return 0;
+
+	ret = fdt_setprop_u64(dtb_base, node, "kaslr-seed", random[0]);
+	if (ret)
+		pr_err("Cannot set kaslr-seed: %s\n", fdt_strerror(ret));
+
+	return ret;
 }
 
 void board_kaslr_seed(void)

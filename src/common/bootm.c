@@ -253,7 +253,7 @@ static int bootm_find_os(cmd_tbl_t *cmdtp, int flag, int argc,
 	return 0;
 }
 
-#ifdef CONFIG_OF_SEPARATE
+#if defined(CONFIG_OF_SEPARATE) || defined(CONFIG_SUNXI_BOOTM_ANDROID_DTB_OF_BOARD)
 int use_android_image_dtb(void)
 {
 	int err;
@@ -342,6 +342,11 @@ int bootm_find_images(int flag, int argc, char * const argv[])
 		return 1;
 	}
 #endif
+#elif defined(CONFIG_SUNXI_BOOTM_ANDROID_DTB_OF_BOARD)
+	if (use_android_image_dtb()) {
+		puts("Use android image dtb fail!\n");
+		return 1;
+	}
 #endif
 	if (IS_ENABLED(CONFIG_DISTRO_DEFAULTS)) {
 		images.ft_addr = (char *)env_get_hex("fdt_addr_r", CONFIG_SUNXI_FDT_ADDR);

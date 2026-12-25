@@ -9,6 +9,15 @@ config ANDROID_BOOT_IMAGE
 	  This enables support for booting images which use the Android
 	  image format header.
 
+config SUNXI_BOOTM_ANDROID_DTB_OF_BOARD
+	bool "Take the kernel's device tree from an Android boot image with CONFIG_OF_BOARD"
+	depends on OF_BOARD && !SUNXI_NECESSARY_REPLACE_FDT && !SUNXI_REPLACE_FDT_FROM_PARTITION
+	help
+	  A board that keeps its boot loader's device tree (CONFIG_OF_BOARD)
+	  normally hands that one to the kernel. With this option, bootm copies
+	  the device tree that follows the ramdisk of the Android boot image
+	  over it first, as it does for boards with CONFIG_OF_SEPARATE.
+
 config FIT
 	bool "Support Flattened Image Tree"
 	select MD5

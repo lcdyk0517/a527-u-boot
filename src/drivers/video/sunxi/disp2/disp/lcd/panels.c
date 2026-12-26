@@ -20,6 +20,9 @@ struct sunxi_lcd_drv g_lcd_drv;
 
 __lcd_panel_t* panel_array[] = {
 	&default_panel,
+#ifdef CONFIG_LCD_SUPPORT_RGP35_NV3051
+	&rgp35_nv3051_panel,
+#endif
 /****** sk panel config ******/
 #ifdef CONFIG_LCD_SUPPORT_FT8021_TV097WXM_LH0
 	&FT8021_TV097WXM_LH0_mipi_panel,

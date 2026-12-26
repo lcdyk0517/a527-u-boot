@@ -97,6 +97,9 @@ config LCD_SUPPORT_ST7796S
 	---help---
 		If you want to support ST7796S panel for display driver, select it.
 
+config LCD_SUPPORT_RGP35_NV3051
+	bool "Powkiddy V20 RGP35 NV3051 DSI panel"
+
 config LCD_SUPPORT_ST7701S
 	bool "LCD support ST7701S panel"
 	default n

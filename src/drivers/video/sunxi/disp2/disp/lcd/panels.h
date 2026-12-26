@@ -84,6 +84,7 @@ extern int sunxi_disp_get_source_ops(struct sunxi_disp_source_ops *src_ops);
 int lcd_init(void);
 
 extern __lcd_panel_t default_panel;
+extern __lcd_panel_t rgp35_nv3051_panel;
 
 #ifdef CONFIG_LCD_SUPPORT_HE0801A068
 extern __lcd_panel_t he0801a068_panel;

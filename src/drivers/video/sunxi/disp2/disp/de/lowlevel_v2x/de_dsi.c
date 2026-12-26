@@ -386,11 +386,36 @@ s32 dsi_dcs_wr_memory(u32 sel, u32 *p_data, u32 length)
 	return 0;
 }
 
+static int dsi_wait_for_idle(u32 sel)
+{
+	unsigned int tries = 10000;
+
+	while (dsi_inst_busy(sel)) {
+		if (!--tries)
+			return -1;
+		udelay(1);
+	}
+	return 0;
+}
+
+#ifdef CONFIG_LCD_SUPPORT_RGP35_NV3051
+s32 dsi_turn_on_peripheral_command(u32 sel)
+{
+	if (dsi_wait_for_idle(sel))
+		return -1;
+	dsi_dev[sel]->dsi_cmd_tx[0].dwval = DSI_DT_TURN_ON;
+	dsi_dev[sel]->dsi_cmd_tx[0].bits.byte3 = dsi_ecc_pro(DSI_DT_TURN_ON);
+	dsi_dev[sel]->dsi_cmd_ctl.bits.tx_size = 3;
+	dsi_start(sel, DSI_START_LPTX);
+	return 0;
+}
+#endif
+
 s32 dsi_gen_wr(u32 sel, u8 cmd, u8 *para_p, u32 para_num)
 {
 	volatile u8 *p = (u8 *) dsi_dev[sel]->dsi_cmd_tx;
-	while (dsi_inst_busy(sel))
-		;
+	if (dsi_wait_for_idle(sel))
+		return -1;
 	if (para_num == 0) {
 		*(p++) = DSI_DT_GEN_WR_P1;
 		*(p++) = cmd;

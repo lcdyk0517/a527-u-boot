@@ -1878,7 +1878,7 @@ char *disp_sys_power_get(int nodeoffset, const char *name)
 	power_name = fdt_get_regulator_name(nodeoffset, name);
 
 	if (power_name == NULL) {
-		printf("power_name:%s parse fail!\n", power_name);
+		printf("power_name:%s parse fail!\n", name);
 		return NULL;
 	}
 

@@ -307,6 +307,11 @@ int sunxi_bmp_display(char *name)
 		pr_error("sunxi bmp: alloc buffer for %s fail\n", name);
 		goto out;
 	}
+#ifdef CONFIG_LCD_SUPPORT_RGP35_NV3051
+	partno = sunxi_partition_get_partno_byname("boot");
+	if (partno < 0)
+		goto free1;
+#else
 	partno = sunxi_partition_get_partno_byname("bootloader"); /*android*/
 	if (partno < 0) {
 		partno = sunxi_partition_get_partno_byname(
@@ -316,6 +321,7 @@ int sunxi_bmp_display(char *name)
 			goto free1;
 		}
 	}
+#endif
 	snprintf(part_info, 16, "0:%x", partno);
 	strncpy(bmp_name, name, sizeof(bmp_name));
 	snprintf(size, 16, "%lx", (ulong)sizeof(struct bmp_header));
@@ -542,7 +548,11 @@ int sunxi_bmp_decode_from_compress(unsigned char *dst_buf,
 
 int do_sunxi_logo(cmd_tbl_t *cmdtp, int flag, int argc, char *const argv[])
 {
+#ifdef CONFIG_LCD_SUPPORT_RGP35_NV3051
+	return sunxi_bmp_display("logo_kernel.bmp");
+#else
 	return sunxi_bmp_display("bootlogo.bmp");
+#endif
 }
 
 U_BOOT_CMD(

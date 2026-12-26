@@ -695,7 +695,7 @@ void axp_battery_temp_check(int battery_status)
 	}
 }
 
-#if defined(CONFIG_AW_DRM)
+#if defined(CONFIG_AW_DRM) || defined(CONFIG_LCD_SUPPORT_RGP35_NV3051)
 static const char * const charge_bmp_names[] = {
 	"battery_0.bmp", "battery_1.bmp", "battery_2.bmp",
 	"battery_3.bmp", "battery_4.bmp", "battery_5.bmp",
@@ -751,7 +751,7 @@ static int sunxi_uboot_charge_loop(void)
 			if (soc < 0 || soc > 100) {
 				soc = -1;
 				if (last != -2) {
-					sunxi_show_bmp("battery_fail.bmp");
+					axp_show_bmp("battery_fail.bmp", 1);
 					last = -2;
 				}
 			} else if (last == -2) {
@@ -768,7 +768,7 @@ static int sunxi_uboot_charge_loop(void)
 			else
 				idx = last + 1;
 
-			sunxi_show_bmp((char *)charge_bmp_names[idx]);
+			axp_show_bmp((char *)charge_bmp_names[idx], 1);
 			last = idx;
 			show_start = get_timer(0);
 		}
@@ -776,7 +776,7 @@ static int sunxi_uboot_charge_loop(void)
 		key = pmu_get_key_irq();
 		if (key > 0) {
 			pr_msg("power key pressed, exit charge mode\n");
-			sunxi_show_bmp("logo.bmp");
+			axp_show_bmp("logo.bmp", 1);
 			return 0;
 		}
 
@@ -832,7 +832,7 @@ int axp_battery_status_handle(void)
 		case STARTUP_CHARGER:
 			if (gd->chargemode == 1) {
 				pr_msg("start up to charge mode\n");
-#if defined(CONFIG_AW_DRM)
+#if defined(CONFIG_AW_DRM) || defined(CONFIG_LCD_SUPPORT_RGP35_NV3051)
 				sunxi_uboot_charge_loop();
 				gd->chargemode = 0;
 #else

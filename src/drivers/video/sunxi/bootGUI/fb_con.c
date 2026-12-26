@@ -490,6 +490,19 @@ int fb_save_para(unsigned int fb_id)
 		return -1;
 	}
 
+	/*
+	 * booti replaces the control FDT with the one loaded from FAT.
+	 * fb_update_cmdline() reserved the splash in the old FDT only.
+	 * Reserve the actual scanout in the kernel FDT before advertising it.
+	 */
+	if (env_get("booti_fdt_addr") &&
+	    (!fb->cv || !fb->cv->base || !fb->cv->stride || !fb->cv->height ||
+	     hal_reserve_logo_mem((ulong)fb->cv->base,
+				  (u64)fb->cv->stride * fb->cv->height))) {
+		printf("%s: cannot reserve boot_fb%d in kernel FDT\n", __func__, fb_id);
+		return -1;
+	}
+
 	if (hal_save_boot_disp(fb->handle) < 0) {
 		printf("%s: fb_id(%d) not open\n", __func__, fb_id);
 		return -1;

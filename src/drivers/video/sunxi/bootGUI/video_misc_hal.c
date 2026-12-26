@@ -27,6 +27,15 @@ int disp_fat_load(cmd_tbl_t *cmdtp, int flag, int argc, char * const argv[]);
 
 int hal_reserve_logo_mem(uint64_t addr, uint64_t size)
 {
+	uint64_t base, len;
+	int i, count = fdt_num_mem_rsv(working_fdt);
+
+	for (i = 0; i < count; i++) {
+		if (!fdt_get_mem_rsv(working_fdt, i, &base, &len) &&
+		    base == addr && len == size)
+			return 0;
+	}
+
 	return fdt_add_mem_rsv(working_fdt, addr, size);
 }
 
